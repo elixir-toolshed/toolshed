@@ -21,6 +21,20 @@ defmodule Toolshed.TcpingTest do
            end) =~ "Response from ::1 ([::1]:80): time="
   end
 
+  @tag :has_ipv6
+  test "can ping an IPv6 address through the loopback interface" do
+    {:ok, interfaces} = :inet.getifaddrs()
+
+    {ifname, _} =
+      Enum.find(interfaces, fn {_, attrs} ->
+        :loopback in Keyword.get(attrs, :flags, [])
+      end)
+
+    assert capture_io(fn ->
+             Toolshed.tcping("::1", count: 1, ifname: to_string(ifname))
+           end) =~ "Response from ::1 ([::1]:80): time="
+  end
+
   test "can ping by hostname" do
     assert capture_io(fn ->
              Toolshed.tcping("localhost", count: 1)
