@@ -31,7 +31,7 @@ defmodule Toolshed.Core.Geo do
 
     request_headers = [
       {~c"user-agent", ~c"toolshed"},
-      {~c"content-type", ~c"application/x-erlang-binary"}
+      {~c"content-type", ~c"application/json"}
     ]
 
     case :httpc.request(
@@ -41,7 +41,7 @@ defmodule Toolshed.Core.Geo do
            socket_opts: socket_opts(options)
          ) do
       {:ok, {_status, _headers, body}} ->
-        body |> :erlang.list_to_binary() |> :erlang.binary_to_term() |> format_geo_output()
+        body |> IO.iodata_to_binary() |> :json.decode() |> format_geo_output()
 
       {:error, reason} ->
         error_message(reason)
