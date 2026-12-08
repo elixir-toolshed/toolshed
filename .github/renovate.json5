@@ -10,46 +10,24 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Update OTP in published Elixir images without changing Elixir or the OS",
+      "description": "Update Elixir, OTP, and Alpine together within each matrix version line",
       "managerFilePatterns": ["/^\\.circleci/config\\.yml$/"],
       "matchStrings": [
-        "(?<currentValue>(?<elixirVersion>\\d+\\.\\d+\\.\\d+(?:-rc\\.\\d+)?)-erlang-\\d+(?:\\.\\d+){1,4}-(?<osVersion>(?:alpine|ubuntu-[a-z]+)-[\\d.]+))(?:,|\\s|\\])"
+        "(?<currentValue>(?<elixirMajor>\\d+)\\.(?<elixirMinor>\\d+)\\.\\d+-erlang-(?<erlangMajor>\\d+)(?:\\.\\d+){1,4}-alpine-\\d+\\.\\d+\\.\\d+)(?:,|\\s|\\])"
       ],
       "datasourceTemplate": "docker",
-      "depNameTemplate": "hexpm/elixir ({{{elixirVersion}}}, {{{osVersion}}})",
+      "depNameTemplate": "hexpm/elixir (Elixir {{{elixirMajor}}}.{{{elixirMinor}}}, OTP {{{erlangMajor}}}, Alpine)",
       "packageNameTemplate": "hexpm/elixir",
-      // Only OTP's numeric components participate in version comparison.
-      // Elixir is a compatibility constraint; the OS must match literally.
-      "versioningTemplate": "regex:^(?<compatibility>\\d+\\.\\d+\\.\\d+(?:-rc\\.\\d+)?)-erlang-(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?(?:\\.(?<build>\\d+))?(?:\\.(?<revision>\\d+))?-{{{replace '[.]' '[.]' osVersion}}}$"
-    },
-    {
-      "customType": "regex",
-      "description": "Update Elixir in published images without changing OTP or the OS",
-      "managerFilePatterns": ["/^\\.circleci/config\\.yml$/"],
-      "matchStrings": [
-        "(?<currentValue>\\d+\\.\\d+\\.\\d+(?:-rc\\.\\d+)?-erlang-(?<erlangVersion>\\d+(?:\\.\\d+){1,4})-(?<osVersion>(?:alpine|ubuntu-[a-z]+)-[\\d.]+))(?:,|\\s|\\])"
-      ],
-      "datasourceTemplate": "docker",
-      "depNameTemplate": "Elixir (OTP {{{erlangVersion}}}, {{{osVersion}}})",
-      "packageNameTemplate": "hexpm/elixir",
-      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:-(?<prerelease>rc\\.\\d+))?-erlang-(?<compatibility>\\d+(?:\\.\\d+){1,4}-(?:alpine|ubuntu-[a-z]+)-[\\d.]+)$"
+      // Filter whole tags to preserve Elixir minor and OTP major coverage.
+      "extractVersionTemplate": "^(?<version>{{{elixirMajor}}}\\.{{{elixirMinor}}}\\.\\d+-erlang-{{{erlangMajor}}}(?:\\.\\d+){1,4}-alpine-\\d+\\.\\d+\\.\\d+)$",
+      // Compare Elixir first, then numerically compare the OTP and Alpine suffix.
+      "versioningTemplate": "loose"
     }
   ],
   "packageRules": [
     {
       "matchManagers": ["custom.regex"],
       "groupName": "Erlang/OTP and Elixir"
-    },
-    {
-      // Keep each matrix entry on its existing OTP major version.
-      "matchUpdateTypes": ["major"],
-      "enabled": false
-    },
-    {
-      // Preserve the Elixir minor versions covered by the test matrix.
-      "matchDepNames": ["/^Elixir /"],
-      "matchUpdateTypes": ["minor"],
-      "enabled": false
     }
   ]
 }
