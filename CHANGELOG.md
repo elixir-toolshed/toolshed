@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.5.1
+
+This release requires OTP 27 or later.
+
+* Updates
+  * `geo` - Switch to JSON for querying the whenwhere server to avoid Erlang
+    term format vulnerability worries
+  * `tcping` - Fix issue preventing IPv6 network interfaces from being bound to
+
 ## v0.5.0
 
 This release adds support for Elixir 1.20 and drops support for Elixir 1.14 and
