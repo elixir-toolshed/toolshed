@@ -15,10 +15,10 @@ defmodule Toolshed.SpeedTestTest do
   test "passing a bad URL returns an nxdomain error" do
     assert capture_io(fn ->
              Toolshed.speed_test(
-               url: "http://does_not_exist.nerves-project.org/file.bin",
+               url: "http://toolshed-test.invalid/file.bin",
                duration: 500
              )
-           end) =~ "Can't connect to does_not_exist.nerves-project.org: :nxdomain"
+           end) =~ "Can't connect to toolshed-test.invalid: :nxdomain"
   end
 
   test "passing a zero-length file still works" do

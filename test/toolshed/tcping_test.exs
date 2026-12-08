@@ -29,7 +29,7 @@ defmodule Toolshed.TcpingTest do
 
   test "prints an error if host can't be resolved" do
     assert capture_io(fn ->
-             Toolshed.tcping("this.host.does.not.exist", count: 1)
-           end) =~ "Error resolving this.host.does.not.exist"
+             Toolshed.tcping("toolshed-test.invalid", count: 1)
+           end) =~ "Error resolving toolshed-test.invalid"
   end
 end

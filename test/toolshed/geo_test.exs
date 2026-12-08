@@ -13,7 +13,7 @@ defmodule Toolshed.GeoTest do
 
   test "geo/1 supports overriding the server" do
     assert capture_io(fn ->
-             Toolshed.geo(whenwhere_url: "http://not_a_server.nerves-project.org")
+             Toolshed.geo(whenwhere_url: "http://toolshed-test.invalid")
            end) =~ "nxdomain"
   end
 

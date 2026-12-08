@@ -31,8 +31,8 @@ defmodule Toolshed.ICMPPingTest do
 
   test "prints an error if host can't be resolved" do
     assert capture_io(fn ->
-             Toolshed.ping("this.host.does.not.exist", count: 1)
-           end) =~ "Error resolving this.host.does.not.exist"
+             Toolshed.ping("toolshed-test.invalid", count: 1)
+           end) =~ "Error resolving toolshed-test.invalid"
   end
 
   @tag :icmp
